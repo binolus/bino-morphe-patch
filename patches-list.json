@@ -1,0 +1,60 @@
+{
+  "NOTE": "Do NOT manually edit this file. Regenerate it on every release by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
+  "version": "1.0.1",
+  "patches": [
+    {
+      "name": "Google login via MicroG-RE",
+      "description": "Routes Google sign-in to MicroG-RE (app.revanced.android.gms), spoofs the original package and signing certificate, and forces the legacy Google Sign-In flow. Requires MicroG-RE installed and signed in.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.projecthibiya.badminton",
+          "name": "Badminton 27",
+          "description": null,
+          "apkFileType": "XAPK",
+          "appIconColor": "#2E7D32",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.2.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove paywall and ads",
+      "description": "Unlocks the full game (one-time purchase) and disables career ads.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.projecthibiya.badminton",
+          "name": "Badminton 27",
+          "description": null,
+          "apkFileType": "XAPK",
+          "appIconColor": "#2E7D32",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.2.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    }
+  ]
+}

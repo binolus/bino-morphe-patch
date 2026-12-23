@@ -7,6 +7,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.patch.resourceXml
+import app.yoga.patches.integrity.bypassSignatureCheckPatch
 import app.yoga.patches.shared.Constants.COMPATIBILITY_YOGA
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction21c
@@ -43,6 +44,7 @@ val microGLoginPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_YOGA)
 
     dependsOn(
+        bypassSignatureCheckPatch,
         resourcePatch(
             name = "Google login via MicroG-RE (manifest)",
             description = "Adds MicroG-RE package query and spoofing metadata to the manifest.",
@@ -138,3 +140,4 @@ val microGLoginPatch = bytecodePatch(
         check(rewritten > 0) { "MicroG login: no com.google.android.gms strings found" }
     }
 }
+

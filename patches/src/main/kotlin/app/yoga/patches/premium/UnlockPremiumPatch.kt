@@ -3,6 +3,7 @@ package app.yoga.patches.premium
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.patch
+import app.yoga.patches.integrity.bypassSignatureCheckPatch
 import app.yoga.patches.shared.Constants.COMPATIBILITY_YOGA
 import com.android.tools.smali.dexlib2.AccessFlags
 
@@ -22,6 +23,8 @@ val unlockPremiumPatch = patch(
 ) {
     compatibleWith(COMPATIBILITY_YOGA)
 
+    dependsOn(bypassSignatureCheckPatch)
+
     execute {
         PremiumCheckFingerprint.method.addInstructions(
             0,
@@ -32,3 +35,4 @@ val unlockPremiumPatch = patch(
         )
     }
 }
+

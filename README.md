@@ -20,6 +20,7 @@ Or download the latest `.mpp` from [Releases](https://github.com/binolus/bino-mo
 | --- | --- | --- | --- |
 | Badminton 27 | `com.projecthibiya.badminton` | 1.2.1 (XAPK) | Remove paywall and ads; Google login via MicroG-RE |
 | Yoga for Weight Loss | `yogaworkout.dailyyoga.go.weightloss.loseweight` | 1.10.8 (APK) | Unlock Premium; Google login via MicroG-RE |
+| Lose Weight App for Men | `menloseweight.loseweightappformen.weightlossformen` | 2.4.45 (XAPK) | Unlock Premium; Google login via MicroG-RE (experimental) |
 
 More apps will be added over time.
 

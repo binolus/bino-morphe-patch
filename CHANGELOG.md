@@ -1,3 +1,9 @@
+# [1.0.5](https://github.com/binolus/bino-morphe-patch/releases/tag/v1.0.5) (2026-12-23)
+
+### Features
+
+* **Lose Weight App for Men:** unlock premium and remove ads; experimental Google login via MicroG-RE.
+
 # [1.0.4](https://github.com/binolus/bino-morphe-patch/releases/tag/v1.0.4) (2026-12-23)
 
 ### Fixes

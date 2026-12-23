@@ -1,3 +1,9 @@
+# [1.0.6](https://github.com/binolus/bino-morphe-patch/releases/tag/v1.0.6) (2026-12-23)
+
+### Fixes
+
+* **Lose Weight App for Men:** fix Google login via MicroG-RE — spoof the original certificate SHA-1 in the FirebaseAuth header so sign-in completes.
+
 # [1.0.5](https://github.com/binolus/bino-morphe-patch/releases/tag/v1.0.5) (2026-12-23)
 
 ### Features

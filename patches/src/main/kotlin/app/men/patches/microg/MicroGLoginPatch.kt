@@ -148,5 +148,34 @@ val microGLoginPatch = bytecodePatch(
             }
         }
         check(rewritten > 0) { "MicroG login: no com.google.android.gms strings found" }
+
+        // FirebaseAuth/FIS build the X-Android-Cert header via AndroidUtilsLight, which
+        // hashes Signature.toByteArray() of the *actual* (resigned) cert. The server
+        // only accepts the original cert SHA-1, so return that digest directly.
+        // ORIGINAL_SIGNING_SHA1 is 20 bytes starting 0x6b, so BigInteger radix-16
+        // toByteArray() yields exactly those 20 bytes (no sign byte).
+        val utilsClass = mutableClassDefBy("Lcom/google/android/gms/common/util/AndroidUtilsLight;")
+        var spoofed = 0
+        for (m in utilsClass.methods) {
+            if (m.name == "a" &&
+                m.parameterTypes.joinToString("") == "Landroid/content/Context;Ljava/lang/String;" &&
+                m.returnType == "[B"
+            ) {
+                m.addInstructions(
+                    0,
+                    """
+                    const-string v0, "6bbc62cd58283e45a93cb8384c17431aed11ad3c"
+                    const/16 v1, 0x10
+                    new-instance v2, Ljava/math/BigInteger;
+                    invoke-direct {v2, v0, v1}, Ljava/math/BigInteger;-><init>(Ljava/lang/String;I)V
+                    invoke-virtual {v2}, Ljava/math/BigInteger;->toByteArray()[B
+                    move-result-object v0
+                    return-object v0
+                    """.trimIndent(),
+                )
+                spoofed++
+            }
+        }
+        check(spoofed == 1) { "MicroG login: AndroidUtilsLight spoof hooks = $spoofed" }
     }
 }

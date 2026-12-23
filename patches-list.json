@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. Regenerate it on every release by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "patches": [
     {
       "name": "Google login via MicroG-RE",
@@ -30,6 +30,33 @@
       "options": []
     },
     {
+      "name": "Google login via MicroG-RE",
+      "description": "Routes Google Sign-In to MicroG-RE (app.revanced.android.gms) and spoofs the original package and signing certificate. Requires MicroG-RE installed and signed in.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "yogaworkout.dailyyoga.go.weightloss.loseweight",
+          "name": "Yoga for Weight Loss",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#E91E63",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.10.8",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Remove paywall and ads",
       "description": "Unlocks the full game (one-time purchase) and disables career ads.",
       "default": true,
@@ -46,6 +73,33 @@
           "targets": [
             {
               "version": "1.2.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock Premium",
+      "description": "Unlocks premium features and removes ads by forcing the premium check to true.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "yogaworkout.dailyyoga.go.weightloss.loseweight",
+          "name": "Yoga for Weight Loss",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#E91E63",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.10.8",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,

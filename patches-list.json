@@ -1,7 +1,61 @@
 {
   "NOTE": "Do NOT manually edit this file. Regenerate it on every release by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.0.2",
+  "version": "1.0.4",
   "patches": [
+    {
+      "name": "Bypass certificate checks",
+      "description": "Makes the app's signature checks see the original signing certificate.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "yogaworkout.dailyyoga.go.weightloss.loseweight",
+          "name": "Yoga for Weight Loss",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#E91E63",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.10.8",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Bypass native signature check",
+      "description": "Disables the native liblpcore signature check so the repatched APK can decrypt its resources.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "yogaworkout.dailyyoga.go.weightloss.loseweight",
+          "name": "Yoga for Weight Loss",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#E91E63",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.10.8",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
     {
       "name": "Google login via MicroG-RE",
       "description": "Routes Google sign-in to MicroG-RE (app.revanced.android.gms), spoofs the original package and signing certificate, and forces the legacy Google Sign-In flow. Requires MicroG-RE installed and signed in.",

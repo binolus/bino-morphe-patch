@@ -129,6 +129,11 @@ val microGLoginPatch = bytecodePatch(
         }
         var rewritten = 0
         for (classDef in classDefByStrings(GMS_PACKAGE, StringComparisonType.CONTAINS)) {
+            // Never rewrite the extension helper itself: its own GMS_PACKAGE literal
+            // would become rewrite(GMS_PACKAGE) and recurse forever.
+            if (classDef.type.startsWith("Lapp/morphe/extension/") ||
+                classDef.type.startsWith("Lapp/badminton/extension/")
+            ) continue
             val mutableClass = mutableClassDefBy(classDef)
             for (method in mutableClass.methods) {
                 val instructions = method.implementation?.instructions ?: continue

@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. Regenerate it on every release by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "patches": [
     {
       "name": "Bypass certificate checks",

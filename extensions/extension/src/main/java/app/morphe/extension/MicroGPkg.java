@@ -10,9 +10,19 @@ import android.content.pm.PackageManager;
  * Patched bytecode calls rewrite() right after every bare com.google.android.gms
  * const-string (package name and auth action strings). The detected package is
  * cached per process; the fallback is not cached so installing MicroG later works.
+ *
+ * The patcher also rewrites this class (extension classes are merged before
+ * patch execution), so the GMS_PACKAGE literal inside rewrite() itself gets a
+ * rewrite() call inserted after it. The reentrancy guard in rewrite() makes
+ * those inner calls return the string unchanged, which keeps the comparisons
+ * correct and prevents infinite recursion.
  */
 public final class MicroGPkg {
-    private static final String GMS_PACKAGE = "com.google.android.gms";
+    // Runtime-assembled via StringBuilder, deliberately not a constant (see Javadoc).
+    private static final String GMS_PACKAGE = new StringBuilder()
+            .append("com").append('.').append("google")
+            .append('.').append("android").append('.').append("gms").toString();
+    private static final ThreadLocal<Boolean> IN_REWRITE = new ThreadLocal<>();
     private static final String V7_PACKAGE = "app.revanced.android.gms";
     private static final String V8_PACKAGE = "app.morphe.android.gms";
     private static String cachedPkg;
@@ -40,11 +50,18 @@ public final class MicroGPkg {
     /** For bare "com.google.android.gms" and "com.google.android.gms.<suffix>" strings. */
     public static String rewrite(String original) {
         if (original == null) return null;
-        if (original.equals(GMS_PACKAGE)) return pkg();
-        if (original.startsWith(GMS_PACKAGE + ".")) {
-            return pkg() + original.substring(GMS_PACKAGE.length());
+        // Inner calls inserted by the patcher into this very class must be no-ops.
+        if (Boolean.TRUE.equals(IN_REWRITE.get())) return original;
+        try {
+            IN_REWRITE.set(Boolean.TRUE);
+            if (original.equals(GMS_PACKAGE)) return pkg();
+            if (original.startsWith(GMS_PACKAGE + ".")) {
+                return pkg() + original.substring(GMS_PACKAGE.length());
+            }
+            return original;
+        } finally {
+            IN_REWRITE.remove();
         }
-        return original;
     }
 
     private static Context appContext() {

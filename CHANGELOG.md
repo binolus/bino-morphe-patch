@@ -1,3 +1,9 @@
+# [1.0.8](https://github.com/binolus/bino-morphe-patch/releases/tag/v1.0.8) (2026-12-25)
+
+### Fixes
+
+* **Badminton 27, Yoga for Weight Loss, Lose Weight App for Men:** fix crash on launch in v1.0.7 — the MicroG package rewrite recursed into itself when resolving the GMS package string.
+
 # [1.0.7](https://github.com/binolus/bino-morphe-patch/releases/tag/v1.0.7) (2026-12-25)
 
 ### Features

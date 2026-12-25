@@ -1,3 +1,9 @@
+# [1.0.7](https://github.com/binolus/bino-morphe-patch/releases/tag/v1.0.7) (2026-12-25)
+
+### Features
+
+* **Badminton 27, Yoga for Weight Loss, Lose Weight App for Men:** Google login via MicroG-RE now works with both MicroG-RE 7.x (`app.revanced.android.gms`) and 8.x (`app.morphe.android.gms`) — the installed package is detected at runtime.
+
 # [1.0.6](https://github.com/binolus/bino-morphe-patch/releases/tag/v1.0.6) (2026-12-23)
 
 ### Fixes

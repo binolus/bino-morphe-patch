@@ -1,3 +1,9 @@
+# [1.0.9](https://github.com/binolus/bino-morphe-patch/releases/tag/v1.0.9) (2026-12-26)
+
+### Features
+
+* **Badminton 27, Yoga for Weight Loss, Lose Weight App for Men:** all patches are now enabled by default, including the signature-bypass patches and Google login via MicroG-RE. The Lose Weight App for Men login patch is no longer marked experimental.
+
 # [1.0.8](https://github.com/binolus/bino-morphe-patch/releases/tag/v1.0.8) (2026-12-25)
 
 ### Fixes

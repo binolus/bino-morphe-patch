@@ -35,11 +35,11 @@ private val AUTH_ACTIONS = setOf(
 
 @Suppress("unused")
 val microGLoginPatch = bytecodePatch(
-    name = "Google login via MicroG-RE (Experimental)",
-    description = "Experimental: routes Google sign-in to MicroG-RE (supports both the " +
+    name = "Google login via MicroG-RE",
+    description = "Routes Google sign-in to MicroG-RE (supports both the " +
         "app.revanced.android.gms and app.morphe.android.gms packages). " +
         "Requires MicroG-RE installed and signed in.",
-    default = false,
+    default = true,
 ) {
     compatibleWith(COMPATIBILITY_MEN)
 

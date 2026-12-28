@@ -1,3 +1,9 @@
+# [1.0.13](https://github.com/binolus/bino-morphe-patch/releases/tag/v1.0.13) (2026-12-28)
+
+### Bug Fixes
+
+* **Warung Life Simulator:** Google sign-in (“Tautkan akun”) no longer crashes the game with a `VerifyError`. The Play-services availability check compared the `Context` register instead of the version `int` (`p1` → `p2` on the instance methods; the static `GooglePlayServicesUtil` checks keep `p1`).
+
 # [1.0.12](https://github.com/binolus/bino-morphe-patch/releases/tag/v1.0.12) (2026-12-28)
 
 ### Features

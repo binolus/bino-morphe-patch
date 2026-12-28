@@ -208,7 +208,7 @@ val warungLifeMicroGLoginPatch = bytecodePatch(
                             0,
                             """
                                 const v0, $GMS_CORE_MAX_APK_VERSION
-                                if-ge p1, v0, :too_old
+                                if-ge p2, v0, :too_old
                                 const/4 v0, 0x0
                                 return v0
                                 :too_old
@@ -236,6 +236,8 @@ val warungLifeMicroGLoginPatch = bytecodePatch(
                 if (m.name == "isGooglePlayServicesAvailable" && m.returnType == "I" && m.implementation != null &&
                     m.parameterTypes.size == 2
                 ) {
+                    // Static method: the int version is p1 (p0 is the Context). The instance methods in
+                    // GoogleApiAvailability(Light) above take this in p0, so their int is p2.
                     m.addInstructions(
                         0,
                         """

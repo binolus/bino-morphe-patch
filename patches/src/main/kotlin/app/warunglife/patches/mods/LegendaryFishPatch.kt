@@ -5,8 +5,9 @@
 
 package app.warunglife.patches.mods
 
-import app.morphe.patcher.patch.intOption
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.rawResourcePatch
+import app.morphe.patcher.patch.stringOption
 import app.warunglife.patches.shared.Constants.COMPATIBILITY_WARUNGLIFE
 import app.warunglife.patches.shared.editGameScript
 import app.warunglife.patches.shared.gameScriptPatch
@@ -21,16 +22,24 @@ val warungLifeLegendaryFishPatch = rawResourcePatch(
     category("Mods")
     dependsOn(gameScriptPatch)
 
-    val chance = intOption(
+    // A string option, not intOption(required = true): Morphe Manager restores a cleared/invalid
+    // required numeric field to its default, which makes retyping another percent impossible.
+    // The 1-100 validation happens at patch time instead, with a clear error.
+    val chance = stringOption(
         key = "chance",
-        default = 75,
+        default = "75",
         title = "Chance (%)",
         description = "The chance in percent (1-100) that a fish that bites is the legendary fish. The game's own " +
             "chance is 0.6%.",
         required = true,
-    ) { value -> value != null && value in 1..100 }
+    )
 
     execute {
-        editGameScript { script -> script.setLegendaryChance(chance.value!!) }
+        val percent = chance.value?.trim()?.toIntOrNull()
+            ?: throw PatchException("Legendary fish chance must be a whole percent between 1 and 100.")
+        if (percent !in 1..100) {
+            throw PatchException("Legendary fish chance must be a whole percent between 1 and 100.")
+        }
+        editGameScript { script -> script.setLegendaryChance(percent) }
     }
 }

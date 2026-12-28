@@ -1,3 +1,9 @@
+# [1.0.11](https://github.com/binolus/bino-morphe-patch/releases/tag/v1.0.11) (2026-12-28)
+
+### Bug Fixes
+
+* **Warung Life Simulator:** Legendary fish chance percent can now be cleared and retyped — the option is a text field validated at patch time (1-100), instead of a required numeric field that Morphe Manager kept restoring to the default (75).
+
 # [1.0.10](https://github.com/binolus/bino-morphe-patch/releases/tag/v1.0.10) (2026-12-28)
 
 ### Features

@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. Regenerate it on every release by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "patches": [
     {
       "name": "Bypass certificate checks",
@@ -374,8 +374,8 @@
           "title": "Chance (%)",
           "description": "The chance in percent (1-100) that a fish that bites is the legendary fish. The game's own chance is 0.6%.",
           "required": true,
-          "type": "kotlin.Int",
-          "default": 75,
+          "type": "kotlin.String",
+          "default": "75",
           "values": null
         }
       ]

@@ -1,3 +1,9 @@
+# [1.0.12](https://github.com/binolus/bino-morphe-patch/releases/tag/v1.0.12) (2026-12-28)
+
+### Features
+
+* **Warung Life Simulator:** new patches — Skip intro (goes straight to the menu, skipping the studio-logo cat video, the intro video, and the tap-to-skip delay) and Warga Peduli status (local) (turns on the local supporter status: gold shop name and supporter-code features; the Warga Peduli title on the online board is decided by the game server and is not changed by this patch).
+
 # [1.0.11](https://github.com/binolus/bino-morphe-patch/releases/tag/v1.0.11) (2026-12-28)
 
 ### Bug Fixes

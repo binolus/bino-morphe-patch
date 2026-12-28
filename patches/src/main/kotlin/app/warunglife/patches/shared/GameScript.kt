@@ -243,6 +243,39 @@ internal class GameScript(private val data: ByteArray) {
     }
 
     /**
+     * Forces the local supporter status on: in `muat_pengaturan`, `pendukung = bool(cfg.get_value(...))`
+     * becomes `pendukung = true`, so every local check (gold shop name, supporter-code UI, ad gates
+     * reading `pendukung`) sees an active supporter on every launch. The Warga Peduli title on the
+     * online board comes from `papan_online` server data and is not affected by this.
+     */
+    fun forceSupporterStatus() {
+        if (trueConstant < 0) throw PatchException("Warung Life: $SCRIPT has no true constant.")
+        val function = (0 until tokens.size - 1).filter { type(it) == TOKEN_FUNC && isIdentifier(it + 1, "muat_pengaturan") }
+        if (function.size != 1) throw PatchException("Warung Life: expected one muat_pengaturan, found ${function.size}.")
+        val body = function[0] until ((function[0] + 2 until tokens.size).firstOrNull { type(it) == TOKEN_FUNC } ?: tokens.size)
+        val assigns = body.filter {
+            isIdentifier(it, "pendukung") && type(it + 1) == TOKEN_EQUAL && isIdentifier(it + 2, "bool") &&
+                type(it + 3) == TOKEN_PAREN_OPEN
+        }
+        if (assigns.size != 1) throw PatchException("Warung Life: expected one pendukung load in muat_pengaturan, found ${assigns.size}.")
+        val at = assigns[0]
+        // Find the close paren matching the cast's open paren.
+        var depth = 0
+        var close = -1
+        for (i in at + 3 until body.last + 1) {
+            when (type(i)) {
+                TOKEN_PAREN_OPEN -> depth++
+                TOKEN_PAREN_CLOSE -> { depth--; if (depth == 0) { close = i; break } }
+            }
+        }
+        if (close < 0) throw PatchException("Warung Life: unbalanced bool() cast in muat_pengaturan.")
+        // `pendukung = bool(cfg.get_value(...))` becomes `pendukung = true`. The deleted cast tokens
+        // change the token count in the header, so the repack uses the matching head variants in pack().
+        tokens[at + 2] = (tokens[at + 2] and KEEP_TYPE_AND_LINE) or (trueConstant.toLong() shl 8)
+        for (i in close downTo at + 3) delete(i)
+    }
+
+    /**
      * Returns the index of the float constant holding [value], appending a new Variant (type 3,
      * 32-bit float, Variant header 3) to the constant table when the script does not already have it.
      * Used so the legendary fish chance accepts any percent in 1..100, not only the handful of
@@ -300,6 +333,17 @@ private fun appendedHead(script: ByteArray): ByteArray? {
 }
 
 /**
+ * Heads of the stock script with header counts already edited ([HEAD_SIZE] bytes, level 19):
+ * `-headtok` has the token count lowered to match (the Warga Peduli patch deletes the `bool(cfg...)` cast
+ * tokens in `muat_pengaturan`), `-headboth` additionally raises the constant count by one (Legendary
+ * fish appends a float). `pack` tries each and keeps the one whose bytes match the edited payload.
+ */
+private fun editedHead(script: ByteArray, suffix: String): ByteArray? {
+    val digest = MessageDigest.getInstance("SHA-256").digest(script).take(6).joinToString("") { "%02x".format(it) }
+    return object {}.javaClass.getResourceAsStream("/warunglife/game_state-$digest$suffix")?.use { it.readBytes() }
+}
+
+/**
  * Packs [data] into the zstd frame of [script], keeping the first blocks that lie before [editedFrom] as they are (a
  * run of blocks is a frame of its own once the last one is marked) and encoding only the rest. The game only loads the
  * script when it has its original size, so the result is padded to exactly that with a skippable frame.
@@ -335,16 +379,31 @@ private fun pack(script: ByteArray, data: ByteArray, editedFrom: Int): ByteArray
     // original block prefix survives. The level-19 head with the count already raised covers the first
     // HEAD_SIZE bytes then; `copied` must not pass the append point in the constant table for it to match.
     if (best == null) {
-        val head1 = appendedHead(script)
-        if (head1 != null && editedFrom < HEAD_SIZE) {
-            val check = decompressor.decompress(head1, 0, head1.size, readBack, 0, readBack.size)
-            // The head must agree with the edited payload up to editedFrom (the only intended early
-            // change is the +1 count); if another edit touched the head differently, read-back below fails.
-            if (check == HEAD_SIZE) {
-                best = head1
+        // Header-count edits (constant count at offset 4, token count at offset 12) sit before every block
+        // boundary, so no original block prefix survives; a pre-made head with the counts already edited
+        // covers the first HEAD_SIZE bytes. Each candidate is verified against the edited payload, and the
+        // full read-back below catches any mismatch loudly.
+        val candidates = listOf(
+            editedHead(script, "-headtok.zst"),
+            appendedHead(script),
+            editedHead(script, "-headboth.zst"),
+        )
+        val attempts = ArrayList<String>()
+        for (candidate in candidates) {
+            if (candidate == null) { attempts += "missing"; continue }
+            if (editedFrom >= HEAD_SIZE) { attempts += "editedFrom=$editedFrom"; continue }
+            val check = decompressor.decompress(candidate, 0, candidate.size, readBack, 0, readBack.size)
+            val matches = check == HEAD_SIZE &&
+                readBack.copyOfRange(0, HEAD_SIZE).contentEquals(data.copyOfRange(0, HEAD_SIZE))
+            val firstDiff = (0 until HEAD_SIZE).firstOrNull { readBack[it] != data[it] }
+            attempts += "check=$check matches=$matches firstDiff=$firstDiff"
+            if (matches) {
+                best = candidate
                 copied = HEAD_SIZE
+                break
             }
         }
+        if (best == null) throw PatchException("Warung Life: no edited head matches this build (editedFrom=" + editedFrom + ", " + attempts.joinToString("; ") + ").")
     }
     val prefix = best ?: throw PatchException("Warung Life: $SCRIPT is edited too early to keep its first block.")
 

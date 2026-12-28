@@ -14,6 +14,8 @@ import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.rawResourcePatch
 import app.warunglife.patches.shared.Constants.COMPATIBILITY_WARUNGLIFE
+import app.warunglife.patches.shared.editGameScript
+import app.warunglife.patches.shared.gameScriptPatch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -144,9 +146,14 @@ val warungLifeDisableAnalyticsPatch = patch(
     compatibleWith(COMPATIBILITY_WARUNGLIFE)
     category("Privacy")
     extendWith("extensions/extension.mpe")
-    dependsOn(playIntegrityManifestPatch, telemetryScriptsPatch)
+    dependsOn(playIntegrityManifestPatch, telemetryScriptsPatch, gameScriptPatch)
 
     execute {
+        // The cloud-package check (`periksa_isi_paket` -> `rk_n7c6`) answers through the RPC URL cleared
+        // below, so it can only ever fail here: force it to pass locally so the account screen stops
+        // showing "Warung ini belum bisa diperiksa".
+        editGameScript { it.forcePackageCheckPass() }
+
         val godotIo = mutableClassDefBy(GODOT_IO_CLASS)
 
         // Never read the real Settings.Secure.ANDROID_ID in GodotIO.<init>.

@@ -1,3 +1,9 @@
+# [1.0.14](https://github.com/binolus/bino-morphe-patch/releases/tag/v1.0.14) (2026-12-28)
+
+### Bug Fixes
+
+* **Warung Life Simulator:** the account screen no longer shows “Warung ini belum bisa diperiksa. Cek internet lalu coba lagi.” when Disable analytics is on. That warning came from the cloud-package check (`periksa_isi_paket` → server RPC `rk_n7c6`), whose RPC URL Disable analytics clears; the check now passes locally instead, so Google cloud save keeps working with analytics off.
+
 # [1.0.13](https://github.com/binolus/bino-morphe-patch/releases/tag/v1.0.13) (2026-12-28)
 
 ### Bug Fixes

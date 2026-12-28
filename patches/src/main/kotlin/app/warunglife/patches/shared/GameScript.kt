@@ -37,6 +37,7 @@ private const val TOKEN_PAREN_OPEN = 77
 private const val TOKEN_PAREN_CLOSE = 78
 private const val TOKEN_SEMICOLON = 80
 private const val TOKEN_COLON = 84
+private const val TOKEN_RETURN = 48
 
 /** The line of a token, in its upper 32 bits. */
 private const val TOKENS_ADDED = 4
@@ -77,6 +78,7 @@ internal class GameScript(private val data: ByteArray) {
     private val names = HashMap<String, Int>()
     private val ints = HashMap<Int, Int>()
     private var trueConstant = -1
+    private var falseConstant = -1
     private val floats = HashMap<Double, Int>()
     private val floatAt = HashMap<Int, Double>()
     private val appendedFloatVariants = ArrayList<ByteArray>()
@@ -100,6 +102,7 @@ internal class GameScript(private val data: ByteArray) {
         repeat(constantCount) { index ->
             if (buffer.getInt(offset) == 2) ints.putIfAbsent(buffer.getInt(offset + 4), index)
             if (buffer.getInt(offset) == 1 && buffer.getInt(offset + 4) != 0 && trueConstant < 0) trueConstant = index
+            if (buffer.getInt(offset) == 1 && buffer.getInt(offset + 4) == 0 && falseConstant < 0) falseConstant = index
             val kind = buffer.getInt(offset)
             if (kind and 0xFFFF == 3) {
                 val value = if (kind and (1 shl 16) != 0) buffer.getDouble(offset + 4) else buffer.getFloat(offset + 4).toDouble()
@@ -276,6 +279,52 @@ internal class GameScript(private val data: ByteArray) {
     }
 
     /**
+     * Makes the cloud-package anti-cheat in `periksa_isi_paket` always pass locally: the `if` that shows
+     * `PESAN_PAKET_BELUM_DIPERIKSA` / `PESAN_PAKET_TIDAK_WAJAR` (`h.is_empty() or !h.ok or ...`) becomes
+     * `if false:` so the return of "" is taken. The server check (`papan.periksa_paket` -> `rk_n7c6`) sits
+     * behind it, so with analytics off (which kills the RPC URL) there is no call home and no warning.
+     */
+    fun forcePackageCheckPass() {
+        val function = (0 until tokens.size - 1).filter { type(it) == TOKEN_FUNC && isIdentifier(it + 1, "periksa_isi_paket") }
+        if (function.size != 1) throw PatchException("Warung Life: expected one periksa_isi_paket, found ${function.size}.")
+        if (falseConstant < 0) throw PatchException("Warung Life: $SCRIPT has no false constant.")
+        if (trueConstant < 0) throw PatchException("Warung Life: $SCRIPT has no true constant.")
+        val body = function[0] until ((function[0] + 2 until tokens.size).firstOrNull { type(it) == TOKEN_FUNC } ?: tokens.size)
+        // `if <cond>:` whose condition spans ifAt+1 .. colon-1 becomes `if <value>:` (GDScript short-circuits? No:
+        // `or`/`and` chains evaluate left-to-right, but once the whole condition is a single literal the other
+        // operands are gone with the deleted tokens, so no stale `h` lookup can fire).
+        fun neutralize(ifAt: Int, constant: Int) {
+            var colon = ifAt + 1
+            while (colon < body.last && type(colon) != TOKEN_COLON) colon++
+            if (colon >= body.last) throw PatchException("Warung Life: no colon for a package-check if.")
+            val first = ifAt + 1
+            // Fully rewrite the head token as a literal (type 3), keeping only its line bits, so no paren
+            // type from the original `bool(` head survives.
+            tokens[first] = (tokens[first] and LINE_MASK) or (constant.toLong() shl 8) or 0x80L or TOKEN_LITERAL.toLong()
+            for (i in colon - 1 downTo first + 1) delete(i)
+        }
+        // The pass branch `if bool(h.get('ok', false)): return ''` comes after the RPC. Forcing it to `true`
+        // returns "" at once, skipping both warning branches below it. Unconditional: with the RPC URL
+        // cleared there is no server answer to trust anyway.
+        val passIfs = body.filter { type(it) == TOKEN_IF && isIdentifier(it + 1, "bool") }
+        if (passIfs.size != 1) throw PatchException("Warung Life: expected one ok-pass if in periksa_isi_paket, found ${passIfs.size}.")
+        neutralize(passIfs[0], trueConstant)
+        // The two warning returns (`return tr(PESAN_PAKET_*)`): also neutralise their guards, as a fallback if
+        // the pass branch is ever reordered. Nearest preceding `if` of each return (48) mentioning a PESAN id.
+        val returns = body.filter { type(it) == TOKEN_RETURN }
+        fun warningAt(i: Int): Boolean = (i until (i + 6).coerceAtMost(tokens.size)).any {
+            isIdentifier(it, "PESAN_PAKET_BELUM_DIPERIKSA") || isIdentifier(it, "PESAN_PAKET_TIDAK_WAJAR")
+        }
+        val warnings = returns.filter { warningAt(it) }
+        if (warnings.size != 2) throw PatchException("Warung Life: expected two package-warning returns in periksa_isi_paket, found ${warnings.size}.")
+        for (warnRet in warnings.sortedDescending()) {
+            val ifs = body.filter { type(it) == TOKEN_IF && it < warnRet }
+            if (ifs.isEmpty()) throw PatchException("Warung Life: no if before a package-warning return.")
+            neutralize(ifs.last(), falseConstant)
+        }
+    }
+
+    /**
      * Returns the index of the float constant holding [value], appending a new Variant (type 3,
      * 32-bit float, Variant header 3) to the constant table when the script does not already have it.
      * Used so the legendary fish chance accepts any percent in 1..100, not only the handful of
@@ -336,7 +385,9 @@ private fun appendedHead(script: ByteArray): ByteArray? {
  * Heads of the stock script with header counts already edited ([HEAD_SIZE] bytes, level 19):
  * `-headtok` has the token count lowered to match (the Warga Peduli patch deletes the `bool(cfg...)` cast
  * tokens in `muat_pengaturan`), `-headboth` additionally raises the constant count by one (Legendary
- * fish appends a float). `pack` tries each and keeps the one whose bytes match the edited payload.
+ * fish appends a float), `-headpkg` / `-headtokpkg` cover the package-check conditions deleted by the
+ * Disable analytics patch (and the same with `1` suffix for an appended constant). `pack` tries each and
+ * keeps the one whose bytes match the edited payload.
  */
 private fun editedHead(script: ByteArray, suffix: String): ByteArray? {
     val digest = MessageDigest.getInstance("SHA-256").digest(script).take(6).joinToString("") { "%02x".format(it) }
@@ -387,6 +438,10 @@ private fun pack(script: ByteArray, data: ByteArray, editedFrom: Int): ByteArray
             editedHead(script, "-headtok.zst"),
             appendedHead(script),
             editedHead(script, "-headboth.zst"),
+            editedHead(script, "-headpkg.zst"),
+            editedHead(script, "-headpkg1.zst"),
+            editedHead(script, "-headtokpkg.zst"),
+            editedHead(script, "-headtokpkg1.zst"),
         )
         val attempts = ArrayList<String>()
         for (candidate in candidates) {
